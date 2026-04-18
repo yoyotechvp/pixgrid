@@ -17,6 +17,8 @@ export default function Home() {
   const [selectedTag, setSelectedTag] = useState('');
   const [tags, setTags] = useState<any[]>([]);
   const [uploadFiles, setUploadFiles] = useState<File[]>([]);
+  const [showPreview, setShowPreview] = useState(false);
+  const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
   
   useEffect(() => {
     fetchEvents();
@@ -107,16 +109,41 @@ export default function Home() {
   };
   
   const handleTagPhoto = async (photoId: string, tagNames: string[]) => {
-    const res = await fetch(`/api/photos/${photoId}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ tags: tagNames }),
-    });
-    
-    const data = await res.json();
-    setPhotos(photos.map(photo => photo.id === photoId ? data : photo));
+    try {
+      const res = await fetch(`/api/photos/${photoId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ tags: tagNames }),
+      });
+      
+      if (!res.ok) {
+        throw new Error('Failed to update tags');
+      }
+      
+      const data = await res.json();
+      setPhotos(photos.map(photo => photo.id === photoId ? data : photo));
+    } catch (error) {
+      console.error('Error updating tags:', error);
+    }
+  };
+  
+  const openPreview = (index: number) => {
+    setCurrentPhotoIndex(index);
+    setShowPreview(true);
+  };
+  
+  const closePreview = () => {
+    setShowPreview(false);
+  };
+  
+  const nextPhoto = () => {
+    setCurrentPhotoIndex((prev) => (prev + 1) % photos.length);
+  };
+  
+  const prevPhoto = () => {
+    setCurrentPhotoIndex((prev) => (prev - 1 + photos.length) % photos.length);
   };
   
   return (
@@ -275,19 +302,22 @@ export default function Home() {
                 
                 {/* 照片网格 */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {photos.map(photo => (
+                  {photos.map((photo, index) => (
                     <div key={photo.id} className="bg-white rounded-lg shadow-sm overflow-hidden">
-                      <div className="relative h-48">
+                      <div 
+                        className="relative h-48 cursor-pointer"
+                        onClick={() => openPreview(index)}
+                      >
                         <Image 
                           src={photo.path} 
                           alt="Photo" 
                           fill 
-                          className="object-cover"
+                          className="object-cover hover:scale-105 transition-transform"
                         />
                       </div>
                       <div className="p-4">
                         <div className="flex flex-wrap gap-2 mb-3">
-                          {photo.tags.map((tag: any) => (
+                          {photo.tags && photo.tags.map((tag: any) => (
                             <span key={tag.id} className="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded">
                               {tag.name}
                             </span>
@@ -301,7 +331,7 @@ export default function Home() {
                               if (e.key === 'Enter' && e.target instanceof HTMLInputElement) {
                                 const tagName = e.target.value.trim();
                                 if (tagName) {
-                                  const existingTags = photo.tags.map((tag: any) => tag.name);
+                                  const existingTags = photo.tags ? photo.tags.map((tag: any) => tag.name) : [];
                                   await handleTagPhoto(photo.id, [...existingTags, tagName]);
                                   e.target.value = '';
                                 }
@@ -329,6 +359,43 @@ export default function Home() {
           </div>
         </div>
       </main>
+      
+      {/* 图片预览模态框 */}
+      {showPreview && photos.length > 0 && (
+        <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50">
+          <div className="relative max-w-4xl max-h-[90vh]">
+            <button 
+              onClick={closePreview}
+              className="absolute top-4 right-4 bg-white bg-opacity-50 rounded-full p-2 hover:bg-opacity-100"
+            >
+              ×
+            </button>
+            <button 
+              onClick={prevPhoto}
+              className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-50 rounded-full p-2 hover:bg-opacity-100"
+            >
+              ←
+            </button>
+            <div className="relative h-[80vh] w-full">
+              <Image 
+                src={photos[currentPhotoIndex].path} 
+                alt="Preview" 
+                fill 
+                className="object-contain"
+              />
+            </div>
+            <button 
+              onClick={nextPhoto}
+              className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-50 rounded-full p-2 hover:bg-opacity-100"
+            >
+              →
+            </button>
+            <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-white bg-opacity-50 rounded-full px-4 py-2">
+              {currentPhotoIndex + 1} / {photos.length}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
