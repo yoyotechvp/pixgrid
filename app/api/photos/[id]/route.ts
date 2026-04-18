@@ -3,10 +3,11 @@ import { getDb, generateId } from '@/app/lib/db';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: Promise<string> } }
 ) {
+  const photoId = await params.id;
   const db = await getDb();
-  const photo = await db.get('SELECT * FROM Photo WHERE id = ?', [params.id]);
+  const photo = await db.get('SELECT * FROM Photo WHERE id = ?', [photoId]);
   if (!photo) {
     return NextResponse.json({ error: 'Photo not found' }, { status: 404 });
   }
@@ -15,7 +16,7 @@ export async function GET(
     SELECT t.* FROM Tag t
     JOIN PhotoTag pt ON t.id = pt.tagId
     WHERE pt.photoId = ?
-  `, [params.id]);
+  `, [photoId]);
   photo.tags = tags;
   
   return NextResponse.json(photo);
@@ -23,8 +24,9 @@ export async function GET(
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: Promise<string> } }
 ) {
+  const photoId = await params.id;
   const body = await request.json();
   const { tags } = body;
   
@@ -32,7 +34,7 @@ export async function PUT(
     const db = await getDb();
     
     // 先清除现有的标签关联
-    await db.run('DELETE FROM PhotoTag WHERE photoId = ?', [params.id]);
+    await db.run('DELETE FROM PhotoTag WHERE photoId = ?', [photoId]);
     
     // 创建或获取标签，并关联到照片
     const tagPromises = tags.map(async (tagName: string) => {
@@ -55,17 +57,17 @@ export async function PUT(
     for (const tag of tagInstances) {
       await db.run(
         'INSERT INTO PhotoTag (photoId, tagId) VALUES (?, ?)',
-        [params.id, tag.id]
+        [photoId, tag.id]
       );
     }
     
     // 获取更新后的照片
-    const photo = await db.get('SELECT * FROM Photo WHERE id = ?', [params.id]);
+    const photo = await db.get('SELECT * FROM Photo WHERE id = ?', [photoId]);
     const updatedTags = await db.all(`
       SELECT t.* FROM Tag t
       JOIN PhotoTag pt ON t.id = pt.tagId
       WHERE pt.photoId = ?
-    `, [params.id]);
+    `, [photoId]);
     photo.tags = updatedTags;
     
     return NextResponse.json(photo);
@@ -76,9 +78,10 @@ export async function PUT(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: Promise<string> } }
 ) {
+  const photoId = await params.id;
   const db = await getDb();
-  await db.run('DELETE FROM Photo WHERE id = ?', [params.id]);
+  await db.run('DELETE FROM Photo WHERE id = ?', [photoId]);
   return NextResponse.json({ message: 'Photo deleted successfully' });
 }
