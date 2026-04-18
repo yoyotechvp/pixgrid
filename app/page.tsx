@@ -312,6 +312,7 @@ export default function Home() {
                           src={photo.path} 
                           alt="Photo" 
                           fill 
+                          unoptimized={true}
                           className="object-cover hover:scale-105 transition-transform"
                         />
                       </div>
@@ -381,6 +382,7 @@ export default function Home() {
                 src={photos[currentPhotoIndex].path} 
                 alt="Preview" 
                 fill 
+                unoptimized={true}
                 className="object-contain"
               />
             </div>
