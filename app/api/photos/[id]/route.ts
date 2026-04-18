@@ -3,9 +3,9 @@ import { getDb, generateId } from '@/app/lib/db';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: Promise<string> } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const photoId = await params.id;
+  const { id: photoId } = await params;
   const db = await getDb();
   const photo = await db.get('SELECT * FROM Photo WHERE id = ?', [photoId]);
   if (!photo) {
@@ -24,9 +24,9 @@ export async function GET(
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: Promise<string> } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const photoId = await params.id;
+  const { id: photoId } = await params;
   const body = await request.json();
   const { tags } = body;
   
@@ -78,9 +78,9 @@ export async function PUT(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: Promise<string> } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const photoId = await params.id;
+  const { id: photoId } = await params;
   const db = await getDb();
   await db.run('DELETE FROM Photo WHERE id = ?', [photoId]);
   return NextResponse.json({ message: 'Photo deleted successfully' });

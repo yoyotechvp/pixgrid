@@ -3,9 +3,9 @@ import { getDb } from '@/app/lib/db';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: Promise<string> } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const eventId = await params.id;
+  const { id: eventId } = await params;
   const db = await getDb();
   const event = await db.get('SELECT * FROM Event WHERE id = ?', [eventId]);
   if (!event) {
@@ -29,9 +29,9 @@ export async function GET(
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: Promise<string> } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const eventId = await params.id;
+  const { id: eventId } = await params;
   const body = await request.json();
   const db = await getDb();
   const now = new Date().toISOString();
@@ -47,9 +47,9 @@ export async function PUT(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: Promise<string> } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const eventId = await params.id;
+  const { id: eventId } = await params;
   const db = await getDb();
   await db.run('DELETE FROM Event WHERE id = ?', [eventId]);
   return NextResponse.json({ message: 'Event deleted successfully' });
