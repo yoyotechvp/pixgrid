@@ -363,36 +363,34 @@ export default function Home() {
       
       {/* 图片预览模态框 */}
       {showPreview && photos.length > 0 && (
-        <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50">
-          <div className="relative max-w-4xl max-h-[90vh]">
+        <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50 p-4">
+          <div className="relative w-full max-w-4xl max-h-[90vh] bg-black rounded-lg overflow-hidden">
             <button 
               onClick={closePreview}
-              className="absolute top-4 right-4 bg-white bg-opacity-50 rounded-full p-2 hover:bg-opacity-100"
+              className="absolute top-4 right-4 bg-white bg-opacity-50 rounded-full p-2 hover:bg-opacity-100 z-10"
             >
               ×
             </button>
             <button 
               onClick={prevPhoto}
-              className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-50 rounded-full p-2 hover:bg-opacity-100"
+              className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-50 rounded-full p-2 hover:bg-opacity-100 z-10"
             >
               ←
             </button>
-            <div className="relative h-[80vh] w-full">
-              <Image 
+            <div className="w-full h-[80vh] flex items-center justify-center">
+              <img 
                 src={photos[currentPhotoIndex].path} 
                 alt="Preview" 
-                fill 
-                unoptimized={true}
-                className="object-contain"
+                className="max-w-full max-h-full object-contain"
               />
             </div>
             <button 
               onClick={nextPhoto}
-              className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-50 rounded-full p-2 hover:bg-opacity-100"
+              className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-50 rounded-full p-2 hover:bg-opacity-100 z-10"
             >
               →
             </button>
-            <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-white bg-opacity-50 rounded-full px-4 py-2">
+            <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-white bg-opacity-50 rounded-full px-4 py-2 z-10">
               {currentPhotoIndex + 1} / {photos.length}
             </div>
           </div>
